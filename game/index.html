@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff7e9">
+  <title>The Last Ferry · Moped</title>
+  <link rel="icon" href="./brand/mark.svg">
+  <link rel="preload" href="./brand/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./brand/italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./brand/sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <canvas id="game" aria-label="The Last Ferry, a 3D scooter heist"></canvas>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <g id="audio"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M16 9q3 3 0 6m3-9q6 6 0 12"/></g>
+      <g id="mute"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M16 10l5 5m0-5-5 5"/></g>
+      <g id="help"><path d="M7.4 8.2a4.6 4.6 0 1 1 7 3.9Q12 13.4 12 15M12 19h.1" stroke-width="2.7"/></g>
+      <g id="close"><path d="M6 6l12 12M6 18 18 6"/></g>
+      <g id="stop"><path stroke-width="4" d="M8 6v12m8-12v12"/></g>
+      <g id="rewind"><path d="M12 6v12l-9-6Zm9 0v12l-9-6Z"/></g>
+      <g id="atlas"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15m6-12v15"/></g>
+      <g id="thunder"><path d="M15 2 4 14h7l-2 8 11-12h-7Z"/></g>
+      <g id="helmet"><path d="M3 14a9 9 0 1 1 17 2l-3 4H6l-2-2 4-5H3Zm0-1h9l2-4H4"/></g>
+      <g id="boat"><path d="M5 17 2 10l10-3 10 3-3 7M5 9V4h14v5M12 2v2m-9 16q3-3 6 0t6 0 6 0"/></g>
+      <g id="bearing"><path fill="currentColor" d="m12 3 8 17-8-4-8 4Z"/></g>
+      <g id="steer"><path stroke-width="3" d="M15 5l-7 7 7 7"/></g>
+    </defs>
+  </svg>
+
+  <main id="title">
+    <header>
+      <img src="./brand/moped.svg" alt="Moped" class="logo">
+      <button data-command="sound" class="circle" aria-label="Sound" title="Sound (V)"><svg viewBox="0 0 24 24"><use href="#audio"/></svg></button>
+      <button data-command="help" class="circle" aria-label="How to play" title="How to play (H)"><svg viewBox="0 0 24 24"><use href="#help"/></svg></button>
+    </header>
+    <div class="poster">
+      <h1>The Last <em>Ferry</em>
+        <svg class="wake" viewBox="0 0 300 24" aria-hidden="true">
+          <path d="M0 19Q90 -9 295 6Q130 8 4 24Z M105 23Q162 13 237 13Q154 18 105 23Z"/>
+        </svg>
+      </h1>
+      <p>Outrun the law. Catch the ferry.<br>Every past ride joins your crew.</p>
+      <button id="play" data-command="play" class="primary">Start</button>
+    </div>
+  </main>
+
+  <section id="hud" hidden aria-label="Ride">
+    <div id="vignette"></div>
+    <button id="objective" data-command="map" title="Jobs &amp; map (M)">
+      <svg viewBox="0 0 24 24"><use href="#atlas"/></svg>
+      <span><small id="district"></small><b id="task"></b></span>
+    </button>
+    <div id="scores">
+      <span id="points"><small>Score</small><b id="score">0</b></span>
+      <button class="circle" data-command="pause" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 24 24"><use href="#stop"/></svg></button>
+    </div>
+    <div id="pursuit" hidden>
+      <span id="timer"><svg viewBox="0 0 24 24"><use href="#boat"/></svg><b id="clock"></b></span>
+      <div id="heat" hidden>
+        <small id="status"></small><div class="pips"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="meter"><div id="pressure"></div></div>
+      </div>
+    </div>
+    <div id="messages" role="status"><span id="warning" hidden></span><span id="toast" hidden></span></div>
+    <div id="nav">
+      <button data-command="map" id="radar" aria-label="Open jobs and map"><canvas id="mini"></canvas><span><kbd>M</kbd> Map</span></button>
+    </div>
+    <div id="team">
+      <button data-command="crew" aria-label="Manage crew" title="Crew (C)"><img src="./brand/mark.svg" alt=""><span id="count"></span></button>
+      <button data-command="retry" aria-label="Rewind and add rider" title="Rewind and add rider (R)"><svg viewBox="0 0 24 24"><use href="#rewind"/></svg><kbd>R</kbd><span>Rewind</span></button>
+    </div>
+    <div id="dash">
+      <div><b id="speed">0</b><small>km/h</small></div>
+      <div><svg viewBox="0 0 24 24"><use href="#thunder"/></svg><div class="meter"><div id="charge"></div></div></div>
+      <small id="boost">Space · Boost</small>
+    </div>
+    <div id="interact">
+      <button data-input="action" id="action" hidden><kbd>E</kbd><span id="prompt"></span></button>
+      <span id="hint"></span>
+    </div>
+    <div id="touch">
+      <div id="steering">
+        <button data-input="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><use href="#steer"/></svg></button>
+        <button data-input="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><use href="#steer"/></svg></button>
+      </div>
+      <div id="pedals">
+        <button data-input="space" aria-label="Drift or boost"><svg viewBox="0 0 24 24"><use href="#thunder"/></svg></button>
+        <button data-input="brake">Brake</button>
+        <button data-input="gas">Gas</button>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="menu" aria-labelledby="heading">
+    <header>
+      <img src="./brand/mark.svg" alt="" width="34">
+      <h2 id="heading"></h2>
+      <button data-command="back" class="circle" aria-label="Close" id="back"><svg viewBox="0 0 24 24"><use href="#close"/></svg></button>
+    </header>
+    <section id="pause" hidden>
+      <p id="progress"></p>
+      <button data-command="resume" class="primary">Resume</button>
+      <button data-command="map">Jobs &amp; map <kbd>M</kbd></button>
+      <button data-command="crew">Your crew <kbd>C</kbd></button>
+      <button data-command="retry">Rewind &amp; add rider <kbd>R</kbd></button>
+      <button data-command="recover">Back to road <kbd>F</kbd></button>
+      <button data-command="help">How to play <kbd>H</kbd></button>
+      <button data-command="sound"><span>Sound</span><kbd>V</kbd></button>
+    </section>
+    <section id="manual" hidden>
+      <p>Roam at your own pace. Choose a job on the map or ride up to a marker. Hold the action button as you pass to steal.</p>
+      <p>Try the green flag on the promenade for a timed mail run. Your crew can earn you extra seconds. Taking a heist ends the delivery.</p>
+      <p><b>The first theft starts the clock.</b> Grab more loot for a bigger score and a tougher chase. Ride up the pier and onto the ferry before it sails.</p>
+      <p>Cut through lanes or over rooftops to break sight. Slow down in a hideout to shake the police. <b>Rewind to recruit yourself.</b> Past riders replay your routes and lure patrols away.</p>
+      <dl>
+        <dt>Accelerate</dt><dd>W / Up</dd>
+        <dt>Brake &amp; reverse</dt><dd>S / Down</dd>
+        <dt>Steer</dt><dd>A D / Left Right</dd>
+        <dt>Boost straight, drift on turns</dt><dd>Space</dd>
+        <dt>Interact</dt><dd>E</dd>
+        <dt>Rewind &amp; add rider</dt><dd>R</dd>
+        <dt>Return to road</dt><dd>F</dd>
+        <dt>Jobs &amp; map</dt><dd>M</dd>
+        <dt>Crew</dt><dd>C</dd>
+        <dt>Sound</dt><dd>V</dd>
+        <dt>Pause</dt><dd>P / Esc</dd>
+      </dl>
+      <p class="touch-tip">Use the left thumb to steer and the right to ride. Tap the bolt to boost or hold it while steering to drift. Tap the map to plot a route.</p>
+      <button data-command="back" class="primary">Got it</button>
+    </section>
+    <section id="crew" hidden>
+      <h3 id="roster"></h3>
+      <p>Your past rides repeat as allies. Lead the police down one street, rewind, then escape along another while your crew draws them away.</p>
+      <p>When an ally passes a heist, you can grab the loot on the move for 250 extra points. Only you can steal, board the ferry or get caught.</p>
+      <button data-command="toggleCrew" id="toggle"></button>
+      <button data-command="confirm" id="erase">Clear saved rides</button>
+      <button data-command="back" class="primary">Done</button>
+    </section>
+    <section id="confirm" hidden>
+      <p>This removes every saved rider. Your best score stays.</p>
+      <button data-command="clearCrew">Clear crew</button>
+      <button data-command="back" class="primary">Cancel</button>
+    </section>
+    <section id="result" hidden>
+      <h3 id="outcome"></h3>
+      <p id="summary"></p>
+      <dl id="results"></dl>
+      <p id="recruit"></p>
+      <button data-command="retry" class="primary">Rewind to start</button>
+      <button data-command="continue">Keep exploring</button>
+    </section>
+    <section id="map" hidden>
+      <div id="chart"><canvas id="large" aria-label="Town map, north up"></canvas><b>N</b></div>
+      <aside>
+        <div id="activities" aria-label="Destinations"></div>
+        <div id="detail">
+          <small id="type"></small>
+          <h3 id="name"></h3>
+          <p id="description"></p>
+          <div class="actions">
+            <button data-command="select" class="primary" id="plot">Set route</button>
+            <button data-command="remove" id="remove">Clear route</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </dialog>
+  <noscript>Enable JavaScript to ride.</noscript>
+</body>
+</html>

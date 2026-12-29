@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 295 76" width="1180" height="304">
+  <title>Moped</title>
+  <g>
+  <path fill="#f54920" d="M1 22h21C29 8 40 2 54 2c18 0 29 13 28 31l-4 18C74 63 65 67 52 67H31C18 67 11 60 11 50H3l2-6h13l2-5H0l2-6h22l2-5H0z"/>
+  <path fill="#082f39" d="M37 33c3-6 7-8 14-8h29L75 46c-2 7-6 10-13 10H43c-8 0-12-5-10-12z"/>
+  <path fill="none" stroke="#fff4e3" stroke-width="6" stroke-linecap="round" d="m51 36-2 9m18-9-2 9"/>
+</g>
+  <g transform="translate(95 14) scale(.875)" fill="#082f39" fill-rule="evenodd">
+    
+  
+  <g transform="translate(11 0) skewX(-12)">
+    <path d="M1 49V3h19l7 25 8-25h19v46H41V18L31 49H21L14 18v31Z"/>
+    <path d="M76 12c12 0 20 7 20 19S88 50 76 50 56 43 56 31s8-19 20-19Zm0 10c-4 0-6 3-6 9s2 9 6 9 6-3 6-9-2-9-6-9Z"/>
+    <path d="M98 62V13h13v5c3-4 6-6 11-6 9 0 15 7 15 19s-6 19-15 19c-5 0-8-2-10-5v17Zm19-40c-4 0-6 3-6 9s2 9 6 9 6-3 6-9-2-9-6-9Z"/>
+    <path d="M175 34h-24c0 5 3 7 7 7 3 0 5-1 6-3h11c-2 8-9 12-18 12-12 0-19-7-19-19 0-11 7-19 19-19 13 0 19 8 18 22Zm-24-7h12q-.5-6-6-6t-6 6Z"/>
+    <path transform="translate(4 0)" d="M211 2v47h-13v-5c-3 4-6 6-11 6-9 0-15-7-15-19s6-19 15-19c5 0 8 2 10 5V2Zm-19 20c-4 0-6 3-6 9s2 9 6 9 6-3 6-9-2-9-6-9Z"/>
+  </g>
+
+  </g>
+</svg>
